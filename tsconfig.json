@@ -1,5 +1,6 @@
 {
   "compilerOptions": {
+    "types": ["node", "jest"],
     "esModuleInterop": true,
     "target": "ESNext",
     "module": "ESNext",

@@ -69,9 +69,15 @@ export const getImportPaths = ({
         return;
       });
 
-      return importPathWithExtension.replaceAll(
-        projectRootWithBaseUrl.replaceAll(sep, "/") + "/",
-        "",
+      const projectRootWithBaseUrlNormalized = `${projectRootWithBaseUrl.replaceAll(sep, "/")}/`;
+      const indexOfProjectRoot = importPathWithExtension.indexOf(
+        projectRootWithBaseUrlNormalized,
+      );
+
+      if (indexOfProjectRoot === -1) return importPathWithExtension;
+
+      return importPathWithExtension.slice(
+        indexOfProjectRoot + projectRootWithBaseUrlNormalized.length,
       );
     })
     .map((importPath) => ({ importPath, pathAlias: true }));

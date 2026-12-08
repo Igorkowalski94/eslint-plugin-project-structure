@@ -24,7 +24,8 @@ export const handleCallExpression = ({
       typeof node.arguments[0].value === "string") ||
     (node.callee.type === AST_NODE_TYPES.MemberExpression &&
       node.callee.object.type === AST_NODE_TYPES.Identifier &&
-      node.callee.object.name === "jest" &&
+      (node.callee.object.name === "jest" ||
+        node.callee.object.name === "vi") &&
       node.callee.property.type === AST_NODE_TYPES.Identifier &&
       (node.callee.property.name === "mock" ||
         node.callee.property.name === "requireActual") &&
