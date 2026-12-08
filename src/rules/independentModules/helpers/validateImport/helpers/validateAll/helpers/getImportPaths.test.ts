@@ -1,3 +1,5 @@
+import path from "path";
+
 import { getImportPaths } from "rules/independentModules/helpers/validateImport/helpers/validateAll/helpers/getImportPaths";
 import { Paths } from "rules/independentModules/independentModules.types";
 
@@ -30,11 +32,13 @@ describe("getImportPaths", () => {
   test.each<{
     importPath: string;
     paths?: Paths;
+    resolve: string;
     projectRootWithBaseUrl: string;
     expected: { importPath: string; pathAlias: boolean }[];
   }>([
     {
       importPath: "@hg/bob-store",
+      resolve: "C:/Users/project/libs/shared/util/hg-bob-store/src/index.ts",
       paths: {
         "@hg/bob": ["libs/shared/ui/hg-bob/src/index.ts"],
         "@hg/bob-store": ["libs/shared/util/hg-bob-store/src/index.ts"],
@@ -50,6 +54,7 @@ describe("getImportPaths", () => {
     {
       importPath: "src/rules/independentModules/independentModules",
       paths: undefined,
+      resolve: "",
       projectRootWithBaseUrl: "C:/Users/project",
       expected: [
         {
@@ -61,6 +66,7 @@ describe("getImportPaths", () => {
     {
       importPath: "src/rules/independentModules/independentModules",
       paths: {},
+      resolve: "",
       projectRootWithBaseUrl: "C:/Users/project",
       expected: [
         {
@@ -71,6 +77,7 @@ describe("getImportPaths", () => {
     },
     {
       importPath: "@independentModules/independentModules",
+      resolve: "C:/Users/project/src/rules2/independentModules",
       paths: {
         "@independentModules/*": ["src/rules2/independentModules/*"],
       },
@@ -85,6 +92,7 @@ describe("getImportPaths", () => {
     },
     {
       importPath: "independentModules/independentModules",
+      resolve: "C:/Users/project/src/rules/independentModules",
       paths: {
         "independentModules/*": ["src/rules/independentModules/*"],
       },
@@ -99,6 +107,7 @@ describe("getImportPaths", () => {
 
     {
       importPath: "@clerk/nextjs",
+      resolve: "",
       paths: {
         "@/*": ["./src/*"],
       },
@@ -108,6 +117,7 @@ describe("getImportPaths", () => {
 
     {
       importPath: "@datasrc/file",
+      resolve: "C:/datasrc",
       paths: {
         "@datasrc/*": ["../../datasrc/*"],
       },
@@ -117,6 +127,7 @@ describe("getImportPaths", () => {
 
     {
       importPath: "@/components/hello",
+      resolve: "C:/Users/project/src",
       paths: {
         "@/*": ["./src/*"],
       },
@@ -125,6 +136,7 @@ describe("getImportPaths", () => {
     },
     {
       importPath: "@/app/start-app",
+      resolve: "/app/src",
       paths: {
         "@/*": ["src/*"],
       },
@@ -133,7 +145,9 @@ describe("getImportPaths", () => {
     },
   ])(
     "Should return correct value for %o",
-    ({ importPath, paths, projectRootWithBaseUrl, expected }) => {
+    ({ importPath, paths, projectRootWithBaseUrl, resolve, expected }) => {
+      jest.spyOn(path, "resolve").mockImplementation(() => resolve);
+
       expect(
         getImportPaths({
           importPath,
